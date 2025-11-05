@@ -3,56 +3,61 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    const { DataTypes } = Sequelize;  // ✅ FIX: Destructure DataTypes here
-
     await queryInterface.createTable('salaries', {
       id: {
-        type: DataTypes.INTEGER,
+        type: Sequelize.INTEGER,
         primaryKey: true,
         autoIncrement: true,
         allowNull: false
       },
-      salaryType: {  // renamed from `type` to avoid conflict with JS/SQL reserved word
-        type: DataTypes.STRING,
+      type: {
+        type: Sequelize.STRING,
         allowNull: false
       },
       amount: {
-        type: DataTypes.FLOAT,
+        type: Sequelize.DECIMAL(10, 2),
         allowNull: false
       },
       paidTo: {
-        type: DataTypes.STRING,
+        type: Sequelize.STRING,
         allowNull: false
       },
       paidOn: {
-        type: DataTypes.DATEONLY,
+        type: Sequelize.DATEONLY,
         allowNull: false
       },
       paidThrough: {
-        type: DataTypes.STRING,
+        type: Sequelize.STRING,
         allowNull: false
       },
       startDate: {
-        type: DataTypes.DATEONLY,
+        type: Sequelize.DATEONLY,
         allowNull: false
       },
       endDate: {
-        type: DataTypes.DATEONLY,
+        type: Sequelize.DATEONLY,
         allowNull: false
       },
       remarks: {
-        type: DataTypes.STRING,
+        type: Sequelize.TEXT,
         allowNull: true
       },
       createdAt: {
-        type: DataTypes.DATE,
-        allowNull: false
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       },
       updatedAt: {
-        type: DataTypes.DATE,
-        allowNull: false
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
       }
     });
+
+    // Add indexes for better query performance
+    await queryInterface.addIndex('salaries', ['paidOn']);
+    await queryInterface.addIndex('salaries', ['paidTo']);
+    await queryInterface.addIndex('salaries', ['type']);
   },
 
   async down(queryInterface, Sequelize) {

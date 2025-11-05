@@ -2,13 +2,25 @@ import { DataTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 
 const Salary = sequelize.define('Salary', {
-  type: {
-    type: DataTypes.STRING,
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
     allowNull: false
   },
+  type: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      isIn: [['Monthly', 'Weekly', 'Bonus', 'Commission']]
+    }
+  },
   amount: {
-    type: DataTypes.FLOAT,
-    allowNull: false
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: false,
+    validate: {
+      min: 0
+    }
   },
   paidTo: {
     type: DataTypes.STRING,
@@ -20,7 +32,10 @@ const Salary = sequelize.define('Salary', {
   },
   paidThrough: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      isIn: [['Bank Transfer', 'Cash', 'Cheque', 'UPI']]
+    }
   },
   startDate: {
     type: DataTypes.DATEONLY,
@@ -31,12 +46,19 @@ const Salary = sequelize.define('Salary', {
     allowNull: false
   },
   remarks: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true
   }
 }, {
   tableName: 'salaries',
-  timestamps: true
+  timestamps: true,
+  validate: {
+    endDateAfterStartDate() {
+      if (this.endDate < this.startDate) {
+        throw new Error('End date must be after start date');
+      }
+    }
+  }
 });
 
 export default Salary;

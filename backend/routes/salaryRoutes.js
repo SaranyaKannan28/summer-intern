@@ -1,4 +1,11 @@
-import { addSalary, getSalaries, getSalary, updateSalaryRecord, deleteSalaryRecord } from '../controllers/salaryController.js';
+import { 
+  addSalary, 
+  getSalaries, 
+  getSalary, 
+  updateSalaryRecord, 
+  deleteSalaryRecord,
+  getStats 
+} from '../controllers/salaryController.js';
 
 export const handleSalaryRoutes = (req, res) => {
   // Add CORS headers
@@ -14,30 +21,35 @@ export const handleSalaryRoutes = (req, res) => {
   }
   
   const url = new URL(req.url, `http://${req.headers.host}`);
-  const pathParts = url.pathname.split('/');
+  const pathParts = url.pathname.split('/').filter(p => p); // ['api', 'salaries', ...]
   
+  // GET /api/salaries/stats - Get statistics
+  if (req.method === 'GET' && pathParts[2] === 'stats') {
+    return getStats(req, res);
+  }
+
   // POST /api/salaries - Create new salary
-  if (req.method === 'POST' && req.url === '/api/salaries') {
+  if (req.method === 'POST' && pathParts.length === 2) {
     return addSalary(req, res);
   }
 
+  // GET /api/salaries/:id - Get specific salary
+  if (req.method === 'GET' && pathParts.length === 3) {
+    return getSalary(req, res);
+  }
+
   // GET /api/salaries - Get all salaries (with optional filters)
-  if (req.method === 'GET' && req.url.startsWith('/api/salaries')) {
-    // Check if it's a request for a specific salary (has ID)
-    if (pathParts.length > 3 && pathParts[3]) {
-      return getSalary(req, res);
-    }
-    // Otherwise, get all salaries
+  if (req.method === 'GET' && pathParts.length === 2) {
     return getSalaries(req, res);
   }
   
   // PUT /api/salaries/:id - Update salary
-  if (req.method === 'PUT' && pathParts.length > 3 && pathParts[3]) {
+  if (req.method === 'PUT' && pathParts.length === 3) {
     return updateSalaryRecord(req, res);
   }
   
   // DELETE /api/salaries/:id - Delete salary
-  if (req.method === 'DELETE' && pathParts.length > 3 && pathParts[3]) {
+  if (req.method === 'DELETE' && pathParts.length === 3) {
     return deleteSalaryRecord(req, res);
   }
   

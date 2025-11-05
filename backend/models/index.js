@@ -2,8 +2,12 @@ import sequelize from '../config/db.js';
 import Salary from './salary.js';
 
 const initModels = async () => {
-  await sequelize.sync(); // Use sync({ force: true }) only if needed
-  console.log('DB & tables synced');
+  try {
+    await sequelize.sync({ alter: true }); // Use { force: true } only for development reset
+    console.log('✅ All models synchronized with database');
+  } catch (error) {
+    console.error('❌ Error synchronizing models:', error);
+  }
 };
 
-export { initModels, Salary };
+export { initModels, Salary, sequelize };
